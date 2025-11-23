@@ -5,7 +5,7 @@ import os
 import streamlit as st
 
 # importar PromptTemplate
-from langchain.prompts import PromptTemplate
+from langchain_core.prompts import PromptTemplate
 
 
 # configurar la pagina de la aplicacion
@@ -58,29 +58,33 @@ prompt_template = PromptTemplate(
 
     Responde de manera clara y concisa a la siguiente pregunta:
     {mensaje}
+
+    Nota: Nunca menciones que eres sarcástico o que tienes ese tipo de personalidad.
     """)
 
 # Crear cadena usando LCEL (LangChain Expression Language)
 cadena = prompt_template | chat_model
 
-# renderizar historial existente
 
+# renderizar historial existente
 for message in st.session_state.messages:
     if isinstance(message, SystemMessage):
         continue # no mostrar mensajes por pantalla
     
     role = "assistant" if isinstance(message, AIMessage) else "user"
-
     with st.chat_message(role):
         st.markdown(message.content)
 
-if st.button("Limpiar historial"):
+
+if st.button("Nueva conversación"):
     st.session_state.messages = []
     st.rerun()
 
 
 
 # input de usuario
+pregunta = st.chat_input("Escribe tu pregunta...")
+
 if pregunta:
     # mostrar inmediatamente el mensaje del usuario en la interfaz
     with st.chat_message("user"):
